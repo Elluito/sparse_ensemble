@@ -1944,7 +1944,7 @@ LR_MEDIATION_OUTCOME_MODELS = {
     "interaction": "scaled_delta ~ scaled_saturation*Kernel_Size",
     "interaction + x^2": "scaled_delta ~ scaled_saturation*Kernel_Size + I(scaled_saturation**2)",
     "x^2": "scaled_delta ~ I(scaled_saturation**2)",
-    "additive + x^2": "scaled_delta ~ I(scaled_saturation**2)",
+    "additive + x^2": "scaled_delta ~  Kernel_Size + I(scaled_saturation**2)",
 }
 
 
