@@ -1,0 +1,4 @@
+Name,Dense Accuracy,Pruned Accuracy
+vgg19_normal_cifar10_1795847712.8930943_rf_level_3_lr_0.09_fixed_accuracy_no_ffcv_test_acc_85.67.pth,85.67,85.67
+vgg19_normal_cifar10_1795847580.2811074_rf_level_3_lr_0.09_fixed_accuracy_no_ffcv_test_acc_85.43.pth,85.43,85.43
+vgg19_normal_cifar10_1795847682.4474678_rf_level_3_lr_0.09_fixed_accuracy_no_ffcv_test_acc_85.91.pth,85.91,85.91

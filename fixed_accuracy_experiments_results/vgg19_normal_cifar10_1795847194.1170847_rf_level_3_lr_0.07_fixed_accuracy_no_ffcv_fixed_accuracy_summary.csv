@@ -1,0 +1,2 @@
+model,dataset,rf_level,lr,seed_name,name,max_epochs,solution_name,target_acc,reached,stop_epoch,stop_test_acc,best_acc
+vgg19,cifar10,3,0.07,1795847194.1170847,lr_0.07_fixed_accuracy_no_ffcv,100,vgg19_normal_cifar10_1795847194.1170847_rf_level_3_lr_0.07_fixed_accuracy_no_ffcv,85.3733333333333,True,78,85.41,85.41

@@ -1,0 +1,4 @@
+Name,Dense Accuracy,Pruned Accuracy
+resnet50_normal_cifar10_1795667160.639352_rf_level_1_lr_0.005_fixed_accuracy_no_ffcv_test_acc_92.2.pth,92.2,21.4
+resnet50_normal_cifar10_1795666700.5313332_rf_level_1_lr_0.005_fixed_accuracy_no_ffcv_test_acc_92.59.pth,92.59,17.69
+resnet50_normal_cifar10_1795666785.0229945_rf_level_1_lr_0.005_fixed_accuracy_no_ffcv_test_acc_92.15.pth,92.15,11.17

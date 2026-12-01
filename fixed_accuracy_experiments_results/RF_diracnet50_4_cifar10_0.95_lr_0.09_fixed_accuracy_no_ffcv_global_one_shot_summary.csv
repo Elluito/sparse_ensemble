@@ -1,0 +1,4 @@
+Name,Dense Accuracy,Pruned Accuracy
+diracnet50_normal_cifar10_1795879277.510092_rf_level_4_lr_0.09_fixed_accuracy_no_ffcv_test_acc_80.19.pth,80.19,80.03
+diracnet50_normal_cifar10_1795879393.0404146_rf_level_4_lr_0.09_fixed_accuracy_no_ffcv_test_acc_79.13.pth,79.12,78.71
+diracnet50_normal_cifar10_1795879452.0198612_rf_level_4_lr_0.09_fixed_accuracy_no_ffcv_test_acc_79.24.pth,79.23,78.02

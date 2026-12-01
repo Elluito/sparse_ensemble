@@ -1,0 +1,2 @@
+model,dataset,rf_level,lr,seed_name,name,max_epochs,solution_name,target_acc,reached,stop_epoch,stop_test_acc,best_acc
+resnet50,cifar10,3,0.08,1795820756.7808845,lr_0.08_fixed_accuracy_no_ffcv,100,resnet50_normal_cifar10_1795820756.7808845_rf_level_3_lr_0.08_fixed_accuracy_no_ffcv,88.1733333333333,True,70,88.46,88.46
