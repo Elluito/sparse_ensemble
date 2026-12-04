@@ -1,0 +1,59 @@
+{
+ "title": "At fixed dense accuracy, the learning rate sets saturation, and both predict prunability",
+ "setup_design": "Each run trains at one lr between 0.005 and 0.2 until it reaches the lr = 0.003 dense accuracy of its model and RF level. Within a model × RF cell, dense accuracy is held fixed; only the learning rate changes.",
+ "setup_runs": "661 trained runs: 4 models × 4 RF levels × 14 lr × 3 seeds, minus the 11 that never reached the target or have no summary. Pruning rates 0.7 / 0.8 / 0.9, and 0.95 / 0.97 / 0.99 for DiracNet-50.",
+ "setup_vars": "Dense saturation: mean depth-scaled saturation of the dense model at its stopping epoch. Scaled Δ = (dense − pruned acc.) / dense acc., one-shot global pruning. lr enters as log10(lr).",
+ "setup_tests": "Q1–Q4: OLS within each RF level, per model and pooled over the four models (model fixed effects), with HC3 errors. Mediation: two exposures, lr and kernel size; dense saturation is the mediator.",
+ "setup_foot": "Dense accuracy within a cell has an SD of 0.16–0.45 points: runs stop at the first epoch above the target, so they finish 0.2–0.45 points above it on average.",
+ "answers": [
+  [
+   "Q1 · Is saturation a function of the learning rate?",
+   "Yes, in every cell",
+   "Higher lr gives lower saturation in all 16 model × RF cells (p < 0.001). R² is 0.72–0.97, but only 0.50–0.59 for DiracNet-50, whose slope is small until RF 4."
+  ],
+  [
+   "Q2 · Does saturation vary with dense accuracy?",
+   "No, apart from the lr link",
+   "Saturation's slope on dense accuracy is negative in 6 of 16 cells (R² ≤ 0.18). With lr in the model, 0 of 16 remain: runs at higher lr overshoot the target a little more."
+  ],
+  [
+   "Q3 · Is scaled Δ a function of saturation?",
+   "Yes, in 50 of 60 cells",
+   "More saturated dense models lose more accuracy when pruned. The exceptions: VGG-19 at RF 1 (at 0.9 it is almost all collapsed runs) and DiracNet-50 at RF 2–3 at 0.95–0.99."
+  ],
+  [
+   "Q4 · Is scaled Δ a function of the learning rate?",
+   "Yes, in 58 of 60 cells",
+   "Higher lr gives smaller Δ at every pruning rate. The only exceptions are VGG-19 at RF 1, at 0.7 and 0.9. The R² of Q4 is close to Q3's, and Q1 explains why."
+  ]
+ ],
+ "q1_title": "Q1 · Saturation falls as the learning rate rises, at every RF level",
+ "q1_notes": "Slopes are per 10× learning rate. Across the lr range (0.005 → 0.2, 1.6 decades), ResNet-50 loses about 0.18 of saturation at RF 1–3. DiracNet-50's saturation barely depends on lr at RF 1–2 (−0.005 and −0.008 per decade) and mostly depends on kernel size. The pooled R² includes the model fixed effects, so it is high by construction.",
+ "q2_title": "Q2 · Dense accuracy adds nothing once the learning rate is known",
+ "q2_notes": "Dense accuracy varies only through overshoot past the target. That overshoot grows with lr (correlation of log10 lr with dense accuracy within a cell: 0.05–0.48), and saturation falls with lr. The raw negative slope is the lr effect, and it disappears with log10(lr) in the model. Across RF levels, the dense accuracy target itself drops with kernel size (for example DiracNet-50: 85.7 → 79.4) together with saturation, but that is the kernel-size effect.",
+ "q3_title": "Q3 · More saturated models lose more accuracy when pruned",
+ "q3_notes": "Positive and significant in 50 of 60 model × RF × pruning-rate cells; one cell is negative (VGG-19 RF 1 at 0.7, R² 0.07). VGG-19 at RF 1, 0.9: 40 of 42 runs prune to chance, so Δ is flat at about 0.88. DiracNet-50 at RF 2–3 is not significant at the high rates because its saturation barely varies with lr there (Q1). Raw slopes depend on each model's saturation range; β is the standardized slope.",
+ "q4_title": "Q4 · A higher learning rate gives a smaller accuracy loss",
+ "q4_notes": "Negative and significant in 58 of 60 cells. Because saturation is close to a linear function of log10(lr) within a cell (Q1), Q3 and Q4 are nearly the same regression, and OLS alone cannot say which one carries the effect. The mediation in the next section separates them using kernel size as a second exposure.",
+ "med_eq": "Mediator: S = a0 + aL·L + aK·K.   Outcome: Δ = b0 + cL·L + cK·K + bS·S (additive), plus bLS·L·S + bKS·K·S (interaction).\nFor exposure E (the other held at its mean), E0 → E1:  NDE = f(E1, S(E0)) − f(E0, S(E0)),  NIE = f(E1, S(E1)) − f(E1, S(E0)),  TE = NDE + NIE.\nAdditive: NDE = cE·ΔE, NIE = aE·bS·ΔE.  Contrasts: lr 0.005 → 0.2, kernel size 2 → 5.",
+ "med_notes": "Per model and pruning rate, runs that reached the target. 2000 bootstrap reps stratified by RF level × lr, percentile intervals. General dominance splits the R² of Δ ~ lr + kernel size + saturation among the three predictors. Effects are linear approximations: with ResNet-50 at 0.9, Δ falls from about 0.9 to near 0 across the lr range, so the linear TE can exceed 1.",
+ "medmod_title": "lr and kernel size explain 82–92% of saturation",
+ "medmod_text": "Which exposure sets saturation depends on the network. ResNet-50: mostly lr (81% of the explained variance). ResNet-18: half and half. VGG-19: about two-thirds kernel size. DiracNet-50: almost only kernel size (96%). Only 8–18% of saturation's variance is left for the outcome model to use apart from lr and kernel size.",
+ "eff_title": "Both exposures reduce Δ; saturation mediates only in ResNet-18",
+ "eff_text": "TE: larger lr and larger kernels both reduce Δ in all four networks. In ResNet-18 at 0.9, saturation carries the whole effect (NIE ≥ TE, NDE small or opposite in sign). In ResNet-50, VGG-19 and DiracNet-50, the NIE has the opposite sign to the TE: once lr and kernel size are known, more saturation predicts slightly less Δ, and the effect goes through the direct path. In the interaction model the NIE flips sign for VGG-19 and DiracNet-50 at 0.9–0.97, so this split is not stable where saturation has little variance of its own.",
+ "eff_notes": "Lower rates (appendix A3): ResNet-50 at 0.7 and 0.8 is the other case where saturation mediates lr (NIE −0.49 of TE −0.46 at 0.7, −0.45 of −0.84 at 0.8). At 0.9 the 42 collapsed runs reverse this. The bootstrap intervals are conditional on the linear model, so they are narrow even where the two outcome models disagree.",
+ "dom_title": "Saturation leads only in ResNet-18 (0.9) and ResNet-50 (0.7–0.8)",
+ "dom_text": "At the headline rates, the lr / kernel size / saturation shares are: ResNet-50 52 / 15 / 32%, ResNet-18 16 / 30 / 53%, VGG-19 12 / 53 / 35%, DiracNet-50 26 / 42 / 32%. Saturation always takes about a third, but its share is in large part the lr and kernel-size variance it inherits.",
+ "coll_title": "Without collapsed runs, saturation also mediates in VGG-19 at 0.9",
+ "coll_text": "VGG-19 at 0.9 keeps 84 of 163 runs. Its NIE turns negative: lr −0.37 of a TE of −0.68, and kernel size −0.58 of −0.52 (all of it). Saturation's share rises to 58%. ResNet-18 at 0.9 strengthens (NIE −1.04 for lr, share 61%). For ResNet-50 at 0.9 the NIE goes to about 0 (lr +0.07, interval includes 0), so its lr effect is direct. DiracNet-50 at 0.99 is unchanged; only 8 of its runs collapse.",
+ "concl_title": "At fixed accuracy, the learning rate changes both saturation and prunability",
+ "concl_bullets": [
+  "Q1 · Saturation falls with the learning rate at every RF level in all four models.",
+  "Q2 · Dense accuracy has no effect of its own: the small accuracy differences come from lr.",
+  "Q3 / Q4 · Δ rises with saturation and falls with the learning rate in almost every cell.",
+  "Mediation · lr and kernel size explain 82–92% of saturation. It carries their effect on Δ in ResNet-18 at 0.9, in ResNet-50 at 0.7–0.8, and in VGG-19 at 0.9 once collapsed runs are removed. In DiracNet-50 and in ResNet-50 at 0.9, the effect is mostly direct."
+ ],
+ "lrcmp_title": "The learning rate moves saturation, not dense accuracy",
+ "lrcmp_text": "Within a model × RF cell, lr explains 4–11% of dense accuracy (significant in 8 of 16 cells, +0.1 to +0.4% over the lr range, all overshoot past the target) but 54–92% of saturation (16 of 16, a fitted change of −17% to −121% of its mean). Against kernel size, lr moves accuracy by 1–5% of the RF 1 → RF 4 gap but saturation by 0.9–2× that gap in ResNet-50, ResNet-18 and VGG-19. DiracNet-50 is the exception: its saturation is set by kernel size and responds to lr only at RF 4.",
+ "lrcmp_notes": "OLS of each variable on log10(lr) within each model × RF cell (one row per run, HC3 errors), averaged over the four RF levels. Standardized slope = change in SDs of the variable per SD of log10(lr). Change over the lr range = fitted change from lr 0.005 to 0.2 as % of the cell mean; for ResNet-50 the linear fit runs past the observed saturation at the extremes, so it exceeds 100%. Per-cell values: fixed_accuracy_lr_effect_accuracy_vs_saturation.json. This is why saturation in the mediation is not a proxy for hidden accuracy differences, and also why it is hard to separate from lr."
+}

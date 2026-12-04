@@ -1,0 +1,183 @@
+% Executive summary: fixed-accuracy experiments (fixe_accuracy_sat_acc_pruned_all_models.csv).
+% Numbers from ../fixed_accuracy_ols_questions_reached.csv, ../fixed_accuracy_mediation_results.json and
+% ../fixed_accuracy_lr_effect_accuracy_vs_saturation.json (fixed_accuracy_analysis.py). Build: pdflatex (twice).
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.8cm,top=1.6cm,bottom=1.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,xcolor,tabularx,array,multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[skip=3pt,font=small]{caption}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.2em}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{lrc}{HTML}{3E5C9A}
+\definecolor{kc}{HTML}{B5487A}
+\definecolor{sc}{HTML}{D9693A}
+\definecolor{boxbg}{HTML}{EEF3F6}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\lr}{\mathrm{lr}}
+\pagestyle{plain}
+
+\begin{document}
+
+{\color{navy}\LARGE\bfseries At fixed dense accuracy, the learning rate sets saturation\\[2pt] and both predict prunability}\\[4pt]
+{\small Executive summary \textbullet{} Fixed-accuracy experiments \textbullet{} CIFAR-10 \textbullet{} ResNet-50, ResNet-18, VGG-19, DiracNet-50 \textbullet{} RF levels 1--4}
+
+\vspace{4pt}
+\colorbox{boxbg}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small
+\textbf{Bottom line.}
+\begin{itemize}
+\item \textbf{Saturation is a function of the learning rate:} higher $\lr$ gives lower dense saturation in all 16 model $\times$ RF cells ($p<0.001$, $R^2$ 0.50--0.97).
+\item \textbf{Dense accuracy is not:} it moves by $<1\%$ across the $\lr$ range (all of it overshoot past the target) and adds nothing to saturation once $\lr$ is known.
+\item \textbf{Prunability follows both:} the relative accuracy loss $\Delta$ rises with saturation (50/60 cells) and falls with $\lr$ (58/60 cells).
+\item \textbf{Mediation:} $\lr$ and kernel size explain 82--92\% of saturation. Saturation carries their effect on $\Delta$ in ResNet-18 (PR 0.9), ResNet-50 (PR 0.7--0.8) and VGG-19 (PR 0.9, without collapsed runs); in DiracNet-50 and ResNet-50 at 0.9 the effect is mostly direct.
+\end{itemize}}}
+
+\section{Design and data}
+Each network was trained at one learning rate $\lr\in\{0.005,\dots,0.2\}$ (14 values, 3 seeds) and \emph{stopped at the first epoch whose test accuracy reached the $\lr=0.003$ dense accuracy of its model and RF level}. Within a model $\times$ RF cell, dense accuracy is therefore fixed by design and only the learning rate varies. Each checkpoint was pruned with one-shot global magnitude pruning at rates 0.7/0.8/0.9 (DiracNet-50 also 0.95/0.97/0.99).
+Of 672 runs, 661 reached their target and are analysed (10 hit the 100-epoch limit, 1 has no summary). Variables per run $i$:
+\begin{itemize}
+\item $L_i=\log_{10}\lr_i$; kernel size $K_i=\text{RF level}+1\in\{2,\dots,5\}$;
+\item dense saturation $S_i$: mean depth-scaled training saturation of the \emph{dense} model at its stopping epoch (independent of the pruning rate);
+\item scaled accuracy loss $\Delta_i=(\text{acc}^{\text{dense}}_i-\text{acc}^{\text{pruned}}_i)/\text{acc}^{\text{dense}}_i$ (one-shot, no fine-tuning). Runs with pruned accuracy $\le 11\%$ are ``collapsed''.
+\end{itemize}
+
+\section{Procedures}
+\textbf{OLS questions (Q1--Q4).} Within each RF level $r$ and model $m$ (and pooled over models with fixed effects $\gamma_m$):
+\begin{align*}
+\text{Q1: } S_i &= \alpha + \beta L_i + \varepsilon_i, &
+\text{Q2: } S_i &= \alpha + \beta\,\text{acc}^{\text{dense}}_i\;(+\,\theta L_i) + \varepsilon_i,\\
+\text{Q3: } \Delta_i &= \alpha + \beta S_i + \varepsilon_i, &
+\text{Q4: } \Delta_i &= \alpha + \beta L_i + \varepsilon_i,
+\end{align*}
+Q1--Q2 use one row per run; Q3--Q4 are fitted per pruning rate. Inference uses HC3 heteroscedasticity-robust standard errors; we also report the standardized slope $\beta^{*}=\beta\,\sigma_x/\sigma_y$.
+
+\begin{minipage}[t]{0.42\textwidth}\vspace{0pt}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small, node distance=1.0cm,
+  box/.style={rounded corners=3pt, minimum width=2.2cm, minimum height=0.85cm, text=white, align=center, font=\small\bfseries},
+  arr/.style={-{Stealth[length=2.2mm]}, line width=1pt}]
+\node[box, fill=lrc] (L) at (0,1.5) {Learning rate\\[-1pt]{\scriptsize\mdseries $L=\log_{10}\lr$}};
+\node[box, fill=kc] (K) at (0,-1.5) {Kernel size\\[-1pt]{\scriptsize\mdseries $K$}};
+\node[box, fill=sc] (S) at (2.9,0) {Saturation\\[-1pt]{\scriptsize\mdseries $S$}};
+\node[box, fill=navy] (D) at (5.6,0) {Scaled $\Delta$};
+\draw[arr, sc] (L) -- node[above right, pos=0.4, inner sep=1pt]{$a_L$} (S);
+\draw[arr, sc] (K) -- node[below right, pos=0.4, inner sep=1pt]{$a_K$} (S);
+\draw[arr, sc] (S) -- node[above]{$b_S$} (D);
+\draw[arr, gray] (L.east) to[out=0, in=110] node[above, pos=0.6]{$c_L$} (D.north);
+\draw[arr, gray] (K.east) to[out=0, in=-110] node[below, pos=0.6]{$c_K$} (D.south);
+\end{tikzpicture}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\textwidth}\vspace{0pt}
+\textbf{Mediation with two exposures.} Per model and pruning rate:
+\begin{align*}
+S &= a_0 + a_L L + a_K K + e_S,\\
+\Delta &= b_0 + c_L L + c_K K + b_S S \;\big[+\, b_{LS} L S + b_{KS} K S\big] + e_\Delta,
+\end{align*}
+additive outcome model, and in brackets the interaction model. For exposure $E\in\{L,K\}$ moved from $E_0$ to $E_1$ (other exposure at its mean; $\lr$ $0.005\to0.2$, $K$ $2\to5$), with $f$ the outcome model and $S(E)$ the mediator model:
+\end{minipage}
+\begin{gather*}
+\text{NDE}=f\big(E_1,S(E_0)\big)-f\big(E_0,S(E_0)\big),\quad
+\text{NIE}=f\big(E_1,S(E_1)\big)-f\big(E_1,S(E_0)\big),\quad
+\text{TE}=\text{NDE}+\text{NIE};\\
+\text{additive model: }\ \text{NDE}=c_E\,\delta_E,\qquad \text{NIE}=a_E\,b_S\,\delta_E,\qquad \delta_E=E_1-E_0 .
+\end{gather*}
+95\% intervals: percentile bootstrap, 2000 resamples stratified by RF level $\times$ $\lr$ (seed 0).
+\textbf{Dominance analysis} splits $R^2$ of $\Delta\sim\{L,K,S\}$: for predictor $j$, with $\mathcal{S}_k$ the subsets of the other two predictors of size $k$,
+\[
+\text{GD}_j=\frac{1}{3}\sum_{k=0}^{2}\frac{1}{|\mathcal{S}_k|}\sum_{T\in\mathcal{S}_k}\Big(R^2_{T\cup\{j\}}-R^2_{T}\Big),\qquad \textstyle\sum_j\text{GD}_j=R^2_{\text{full}},\quad \text{share}_j=\text{GD}_j/R^2_{\text{full}} .
+\]
+The same decomposition of $S\sim\{L,K\}$ tells which exposure drives the mediator. Sensitivity: everything is repeated without collapsed runs.
+
+\section{Results: the four questions}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{images/q1_saturation_vs_lr.png}\\[-2pt]
+\includegraphics[width=\textwidth]{images/q3_delta_vs_saturation_pr_0.9_reached.png}
+\caption{Top: dense saturation vs learning rate (Q1). Bottom: scaled $\Delta$ vs dense saturation at pruning rate 0.9 (Q3). One panel per RF level, OLS lines per model (blue ResNet-50, orange ResNet-18, pink VGG-19, green DiracNet-50).}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Q1 slope: change in dense saturation per $10\times$ learning rate (HC3; all $p<0.001$), with $R^2$.}
+\begin{tabular}{lcccc}
+\toprule
+Model & RF 1 & RF 2 & RF 3 & RF 4\\
+\midrule
+ResNet-50 & $-0.115$ (0.88) & $-0.101$ (0.92) & $-0.111$ (0.94) & $-0.033$ (0.72)\\
+ResNet-18 & $-0.068$ (0.82) & $-0.071$ (0.93) & $-0.096$ (0.97) & $-0.046$ (0.97)\\
+VGG-19 & $-0.070$ (0.90) & $-0.047$ (0.91) & $-0.018$ (0.90) & $-0.015$ (0.87)\\
+DiracNet-50 & $-0.005$ (0.50) & $-0.008$ (0.54) & $-0.026$ (0.53) & $-0.083$ (0.59)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Q1 (saturation $\sim$ $\lr$): yes.} Negative and significant in 16/16 cells. DiracNet-50 is the weak case: at RF 1--2 its saturation barely moves with $\lr$; it is set by kernel size.
+\item \textbf{Q2 (saturation $\sim$ dense accuracy): no, beyond $\lr$.} Within a cell dense accuracy has SD 0.16--0.45 points. Its slope is negative in 6/16 cells ($R^2\le0.18$) and in 0/16 once $L$ is added: higher-$\lr$ runs overshoot the target slightly more.
+\item \textbf{Q3 ($\Delta\sim$ saturation): yes.} Positive and significant in 50/60 model $\times$ RF $\times$ PR cells (e.g.\ PR 0.9, standardized slopes 0.76--0.95 for the ResNets at RF 2--4). Exceptions: VGG-19 at RF 1 (at 0.9, 40/42 runs collapse, $\Delta\approx0.88$) and DiracNet-50 RF 2--3 at 0.95--0.99.
+\item \textbf{Q4 ($\Delta\sim$ $\lr$): yes.} Negative and significant in 58/60 cells (exceptions: VGG-19 RF 1 at 0.7 and 0.9): a higher learning rate gives a more prunable network at the same dense accuracy.
+\end{itemize}
+
+\textbf{The learning rate moves saturation, not accuracy.} Same OLS on $L$, averaged over RF levels:
+\begin{center}\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{$R^2$ of $\sim L$} & \multicolumn{2}{c}{standardized slope} & \multicolumn{2}{c}{change over $\lr$ range (\% of mean)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Model & accuracy & saturation & accuracy & saturation & accuracy & saturation\\
+\midrule
+ResNet-50 & 0.11 & 0.86 & $+0.30$ & $-0.93$ & $+0.4$ & $-121^{\dagger}$\\
+ResNet-18 & 0.10 & 0.92 & $+0.30$ & $-0.96$ & $+0.2$ & $-51$\\
+VGG-19 & 0.04 & 0.89 & $+0.17$ & $-0.95$ & $+0.1$ & $-48$\\
+DiracNet-50 & 0.06 & 0.54 & $+0.23$ & $-0.73$ & $+0.3$ & $-17$\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^{\dagger}$Linear fit in $\log\lr$ extrapolates past the observed values at the range ends.}
+\end{center}
+Hence saturation in the mediation is not a proxy for hidden accuracy differences, but it is largely a function of the learning rate.
+
+\section{Results: mediation}
+\textbf{Mediator model.} $R^2(S\sim L+K)$ = 0.85 (ResNet-50), 0.92 (ResNet-18), 0.82 (VGG-19), 0.83 (DiracNet-50). The learning-rate share of that $R^2$ is 81\%, 52\%, 31\% and 4\%, respectively; the rest is kernel size. Only 8--18\% of the variance of $S$ is independent of the two exposures, which limits how well $b_S$ is identified.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Additive model, headline pruning rates, runs that reached the target. Effects on scaled $\Delta$ (95\% bootstrap intervals shown for TE; all intervals in the appendix tables of the slide deck). Dominance: share of $R^2$ for $\lr$ / kernel size / saturation.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccccc}
+\toprule
+& & \multicolumn{3}{c}{learning rate $0.005\to0.2$} & \multicolumn{3}{c}{kernel size $2\to5$} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Model & PR & TE & NDE & NIE & TE & NDE & NIE & Dominance ($R^2$)\\
+\midrule
+ResNet-50 & 0.9 & $-1.00$ [$-1.03,-0.97$] & $-1.46$ & $+0.45$ & $-0.35$ [$-0.39,-0.30$] & $-0.51$ & $+0.16$ & 52 / 15 / 32\% (0.82)\\
+ResNet-18 & 0.9 & $-0.62$ [$-0.64,-0.60$] & $+0.14$ & $\mathbf{-0.76}$ & $-0.67$ [$-0.70,-0.65$] & $-0.09$ & $\mathbf{-0.58}$ & 16 / 30 / \textbf{53}\% (0.77)\\
+VGG-19 & 0.9 & $-0.49$ [$-0.53,-0.45$] & $-0.64$ & $+0.15$ & $-0.84$ [$-0.86,-0.82$] & $-1.01$ & $+0.17$ & 12 / 53 / 35\% (0.73)\\
+DiracNet-50 & 0.99 & $-0.41$ [$-0.43,-0.38$] & $-0.43$ & $+0.02$ & $-0.50$ [$-0.52,-0.48$] & $-0.59$ & $+0.09$ & 26 / 42 / 32\% (0.80)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Both exposures reduce $\Delta$} in every network: a larger learning rate and a larger kernel give a more prunable model at fixed dense accuracy.
+\item \textbf{Saturation mediates in ResNet-18 at 0.9}: NIE has the sign of TE and covers all of it (NDE small or opposite), and saturation dominates (53\%). In \textbf{ResNet-50 at 0.7--0.8} saturation carries the learning-rate effect (NIE $-0.49$ of TE $-0.46$; $-0.45$ of $-0.84$).
+\item \textbf{Elsewhere the effect is direct}: for ResNet-50 at 0.9, VGG-19 and DiracNet-50, NIE is small and opposite in sign to TE. The interaction model flips the NIE sign for VGG-19 and DiracNet-50 (0.9--0.97), so the split is unstable where $S$ has little variance of its own.
+\item \textbf{Without collapsed runs}: VGG-19 at 0.9 (84 of 163 runs) becomes mediated (NIE $-0.37$ of TE $-0.68$ for $\lr$; $-0.58$ of $-0.52$ for $K$; saturation share 58\%); ResNet-18 strengthens (share 61\%); ResNet-50's NIE goes to $+0.07$ [$-0.10, 0.22$], i.e.\ a direct learning-rate effect.
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=\textwidth]{images/q4_delta_vs_lr_pr_0.9_reached.png}
+\captionof{figure}{Scaled $\Delta$ vs learning rate at pruning rate 0.9 (Q4), one panel per RF level, OLS lines in $\log\lr$ per model (blue ResNet-50, orange ResNet-18, pink VGG-19, green DiracNet-50). At fixed dense accuracy, higher learning rates give smaller accuracy loss; VGG-19 at RF 1 stays at the collapse level ($\Delta\approx0.88$).}
+\end{center}
+
+\textbf{Caveats.} Effects are linear approximations (ResNet-50's $\Delta$ falls from $\approx0.9$ to $\approx0$ over the $\lr$ range, so its TE exceeds 1 in magnitude); bootstrap intervals are conditional on the linear models; 11 runs that missed their target are excluded.
+
+\end{document}
