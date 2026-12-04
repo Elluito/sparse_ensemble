@@ -243,7 +243,7 @@ For run $i$ let $y_i$ be the kernel size (the exposure), $x_i$ the dense saturat
 \begin{equation}
 y_i=\frac{k_i-\bar k}{s_k},\qquad x_i=\frac{\sigma_i-\bar\sigma}{s_\sigma},
 \end{equation}
-where $k_i=\text{RF level}_i+1$ and $\sigma_i$ is the raw saturation. The learning rate is \emph{not} a predictor: it is the source of variation that lets saturation move at a fixed kernel size. The question is how much of the effect of kernel size on $\Delta$ travels along the path $y\to x\to\Delta$ (\cref{fig:dag}).
+where $k_i=\text{RF level}_i+1$ and $\sigma_i$ is the raw saturation. The learning rate is \emph{not} a predictor: it is the source of variation that lets saturation move at a fixed kernel size. The question is how much of the effect of kernel size on $\Delta$ travels along the path $y\to x\to\Delta$ (\cref{fig:dag}), the classic mediation question \cite{baronkenny1986,mackinnon2008}.
 
 \begin{figure}[htbp]
 \centering
@@ -263,7 +263,7 @@ where $k_i=\text{RF level}_i+1$ and $\sigma_i$ is the raw saturation. The learni
 \end{figure}
 
 \subsection{Mediator and outcome models}
-One mediator model is fitted by OLS,
+One mediator model is fitted by ordinary least squares (OLS) \cite{draper1998},
 \begin{equation}
 x=a_0+a\,y+\varepsilon_M, \label{eq:mediator}
 \end{equation}
@@ -280,7 +280,7 @@ The contrast is from the smallest to the largest kernel, $y_0=y(\text{RF }1)$ an
 \begin{equation}
 x_0=a_0+a\,y_0,\qquad x_1=a_0+a\,y_1,\qquad x_1-x_0=a\,\delta_y .
 \end{equation}
-Following the counterfactual definitions of VanderWeele,
+Following the counterfactual definitions of natural direct and indirect effects \cite{robins1992,pearl2001}, as written by VanderWeele \cite{vanderweele2009,vanderweele2015}:
 \begin{align}
 \NDE&=f(y_1,x_0)-f(y_0,x_0), \label{eq:nde}\\
 \NIE&=f(y_1,x_1)-f(y_1,x_0), \label{eq:nie}\\
@@ -290,7 +290,7 @@ The NDE moves the kernel from RF 1 to RF 4 while holding saturation at its RF 1 
 \begin{equation}
 \frac{\NIE}{\TE}\;\begin{cases}\approx 1 & \text{saturation carries the whole effect,}\\ \approx 0 & \text{saturation carries none of it,}\\ >1 \text{ or } <0 & \text{NDE and NIE have opposite signs.}\end{cases}
 \end{equation}
-It is only interpretable when TE is clearly non-zero; tables mark it grey when $|\TE|<0.05$.
+It is only interpretable when TE is clearly non-zero \cite{mackinnon1995}; tables mark it grey when $|\TE|<0.05$.
 
 \begin{figure}[htbp]
 \centering
@@ -320,13 +320,13 @@ Here larger kernels lower saturation ($x_1<x_0$) and lower saturation lowers $\D
 \caption{Schematic of the three effects for an additive outcome model (parallel lines). With an interaction the two lines have different slopes, and the NDE depends on where it is evaluated ($x_0$).}\label{fig:effects}
 \end{figure}
 
-\paragraph{Closed forms.} Substituting \cref{eq:add,eq:int,eq:x2} into \cref{eq:nde,eq:nie} gives
+\paragraph{Closed forms.} Substituting \cref{eq:add,eq:int,eq:x2} into \cref{eq:nde,eq:nie} gives the regression-based estimators of \cite{valeri2013,vanderweele2015}
 \begin{align}
 \text{additive:}\quad & \NDE=b_y\,\delta_y, \qquad \NIE=b_x(x_1-x_0)=a\,b_x\,\delta_y, \qquad \TE=(b_y+a\,b_x)\,\delta_y, \label{eq:cf-add}\\
 \text{interaction:}\quad & \NDE=(b_y+b_{xy}x_0)\,\delta_y, \qquad \NIE=(b_x+b_{xy}y_1)(x_1-x_0), \label{eq:cf-int}\\
 \text{interaction}+x^2:\quad & \NDE=(b_y+b_{xy}x_0)\,\delta_y, \qquad \NIE=(b_x+b_{xy}y_1)(x_1-x_0)+b_{x^2}\,(x_1^2-x_0^2). \label{eq:cf-x2}
 \end{align}
-In the additive model the NIE is the classic product of paths $a\,b_x$, and because the mediator and outcome models are fitted by OLS on the same runs, $b_y+a\,b_x$ equals the slope $c$ of the total-effect regression $\Delta=c_0+c\,y$, so $\TE=c\,\delta_y$ exactly. In the interaction models the direct path depends on the saturation level ($b_{xy}x_0$) and the indirect path on the kernel size ($b_{xy}y_1$); the $x^2$ term does not change the NDE because it cancels at fixed $x_0$.
+In the additive model the NIE is the classic product of paths $a\,b_x$ \cite{baronkenny1986}, and because the mediator and outcome models are fitted by OLS on the same runs, $b_y+a\,b_x$ equals the slope $c$ of the total-effect regression $\Delta=c_0+c\,y$, so $\TE=c\,\delta_y$ exactly \cite{mackinnon1995}. In the interaction models the direct path depends on the saturation level ($b_{xy}x_0$) and the indirect path on the kernel size ($b_{xy}y_1$); the $x^2$ term does not change the NDE because it cancels at fixed $x_0$.
 
 \paragraph{Invariance to standardization.} The effects are differences of fitted values at the two kernel sizes. An affine change of $x$ or $y$ ($x\mapsto\alpha x+\beta$) maps the regressors $\{1,x,y,xy,x^2\}$ into their own span, so the OLS fitted values, and with them NDE, NIE, TE, every $R^2$ and the dominance shares, do not depend on how $x$ and $y$ are standardized. This is why the numbers agree whether the variables are standardized per network or over two networks together.
 
@@ -344,7 +344,7 @@ In the additive model the NIE is the classic product of paths $a\,b_x$, and beca
 \end{algorithmic}
 \end{algorithm}
 
-Stratifying by RF level keeps all four kernel sizes, and their sample sizes, in every resample, so the contrast RF 1 $\to$ RF 4 is always defined. The tables report the estimate on the original data; the figures plot the bootstrap median, which can differ slightly.
+This is the nonparametric bootstrap \cite{efron1979,efron1993} with percentile intervals, the standard way to put intervals on indirect effects \cite{shrout2002,preacher2008}, in its stratified form \cite{davison1997}. Stratifying by RF level keeps all four kernel sizes, and their sample sizes, in every resample, so the contrast RF 1 $\to$ RF 4 is always defined. The tables report the estimate on the original data; the figures plot the bootstrap median, which can differ slightly.
 
 \begin{figure}[htbp]
 \centering
@@ -373,7 +373,7 @@ Reading an effect figure: one group per outcome model; dot $=$ bootstrap median,
 \end{figure}
 
 \subsection{Dominance analysis}\label{sec:dominance}
-The effects say \emph{which path} the kernel-size effect takes; dominance analysis says \emph{how much of the variation} in $\Delta$ each predictor accounts for. With two predictors it needs three OLS fits of $\Delta$ on the same runs, $\Delta\sim x$, $\Delta\sim y$ and $\Delta\sim x+y$ (the additive model), with coefficients of determination $R^2_x$, $R^2_y$ and $R^2_{xy}$. Then
+The effects say \emph{which path} the kernel-size effect takes; dominance analysis \cite{budescu1993} says \emph{how much of the variation} in $\Delta$ each predictor accounts for. With two predictors it needs three OLS fits of $\Delta$ on the same runs, $\Delta\sim x$, $\Delta\sim y$ and $\Delta\sim x+y$ (the additive model), with coefficients of determination $R^2_x$, $R^2_y$ and $R^2_{xy}$. Then
 \begin{align}
 U_x&=R^2_{xy}-R^2_y,\qquad U_y=R^2_{xy}-R^2_x &&\text{(unique $R^2$)}\\
 S&=R^2_x+R^2_y-R^2_{xy} &&\text{(shared $R^2$)}\\
@@ -381,7 +381,7 @@ S&=R^2_x+R^2_y-R^2_{xy} &&\text{(shared $R^2$)}\\
 \GD_y&=\tfrac12\bigl(R^2_y+U_y\bigr)=U_y+\tfrac12 S\\
 \GD_x+\GD_y&=R^2_{xy},\qquad \text{saturation share}=\GD_x/R^2_{xy} .
 \end{align}
-General dominance averages each predictor's contribution over the two orders of entry, so it splits the shared part evenly (\cref{fig:dominance}). The unique contribution is tested with the partial $F$-test of the predictor added last. $S$ can be negative (suppression: together the predictors explain more than the sum of their parts), which happens for DiracNet-50 at low pruning rates. The share is about prediction, not causation; the mediation effects say which path the kernel-size effect takes.
+General dominance \cite{azen2003} averages each predictor's contribution over the two orders of entry, so it splits the shared part evenly (\cref{fig:dominance}). The unique contribution is tested with the partial $F$-test of the predictor added last \cite{draper1998}. $S$ can be negative (suppression \cite{conger1974}: together the predictors explain more than the sum of their parts), which happens for DiracNet-50 at low pruning rates. The share is about prediction, not causation; the mediation effects say which path the kernel-size effect takes.
 
 \begin{figure}[htbp]
 \centering
@@ -821,8 +821,31 @@ PR & identity kept (min) & learned kept & learned energy kept & $R^2$ ks & $R^2$
 \item In ResNet-50 and ResNet-18 a larger kernel reduces the accuracy lost to pruning mainly \emph{through} lower saturation: the indirect effect is negative and clearly non-zero at every pruning rate, saturation dominates the explained variance, and more saturated runs lose more accuracy within every kernel size. ResNet-18 keeps a direct component among trained, non-collapsed runs.
 \item VGG-19 behaves like the residual networks once runs pruned to chance are removed; with them, the chance ceiling flattens $\Delta$ at small kernels and the additive model attributes the effect to kernel size directly.
 \item DiracNet-50 is the exception up to pruning rate 0.97. The identity inside its kernels is never pruned, $\Delta$ stays small and follows how much learned weight survives, and saturation is almost determined by kernel size. At 0.99 saturation mediates the effect as in the other networks.
-\item Caveats. (i) The learning rate is left out of every model but moves saturation; it can confound the saturation--$\Delta$ link. (ii) Dense saturation is a training-time measurement at the checkpoint epoch, not a property of the pruned model. (iii) The ratio NIE\,/\,TE is unstable when TE is near zero (0.7--0.8 in several networks). (iv) After filtering, VGG-19 has few small-kernel runs.
+\item Caveats. (i) The learning rate is left out of every model but moves saturation; it can confound the saturation--$\Delta$ link, which the natural effects assume away (no unmeasured mediator--outcome confounding \cite{imai2010,vanderweele2015}). (ii) Dense saturation is a training-time measurement at the checkpoint epoch, not a property of the pruned model. (iii) The ratio NIE\,/\,TE is unstable when TE is near zero (0.7--0.8 in several networks). (iv) After filtering, VGG-19 has few small-kernel runs.
 \end{itemize}
+
+
+\begin{thebibliography}{99}\small
+\addcontentsline{toc}{section}{References}
+\bibitem{azen2003} R.~Azen and D.~V. Budescu. The dominance analysis approach for comparing predictors in multiple regression. \emph{Psychological Methods}, 8(2):129--148, 2003.
+\bibitem{baronkenny1986} R.~M. Baron and D.~A. Kenny. The moderator--mediator variable distinction in social psychological research: conceptual, strategic, and statistical considerations. \emph{Journal of Personality and Social Psychology}, 51(6):1173--1182, 1986.
+\bibitem{budescu1993} D.~V. Budescu. Dominance analysis: a new approach to the problem of relative importance of predictors in multiple regression. \emph{Psychological Bulletin}, 114(3):542--551, 1993.
+\bibitem{conger1974} A.~J. Conger. A revised definition for suppressor variables: a guide to their identification and interpretation. \emph{Educational and Psychological Measurement}, 34(1):35--46, 1974.
+\bibitem{davison1997} A.~C. Davison and D.~V. Hinkley. \emph{Bootstrap Methods and Their Application}. Cambridge University Press, 1997.
+\bibitem{draper1998} N.~R. Draper and H.~Smith. \emph{Applied Regression Analysis}. Wiley, 3rd edition, 1998.
+\bibitem{efron1979} B.~Efron. Bootstrap methods: another look at the jackknife. \emph{The Annals of Statistics}, 7(1):1--26, 1979.
+\bibitem{efron1993} B.~Efron and R.~J. Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\bibitem{imai2010} K.~Imai, L.~Keele, and D.~Tingley. A general approach to causal mediation analysis. \emph{Psychological Methods}, 15(4):309--334, 2010.
+\bibitem{mackinnon2008} D.~P. MacKinnon. \emph{Introduction to Statistical Mediation Analysis}. Lawrence Erlbaum Associates, 2008.
+\bibitem{mackinnon1995} D.~P. MacKinnon, G.~Warsi, and J.~H. Dwyer. A simulation study of mediated effect measures. \emph{Multivariate Behavioral Research}, 30(1):41--62, 1995.
+\bibitem{pearl2001} J.~Pearl. Direct and indirect effects. In \emph{Proceedings of the 17th Conference on Uncertainty in Artificial Intelligence (UAI)}, pages 411--420, 2001.
+\bibitem{preacher2008} K.~J. Preacher and A.~F. Hayes. Asymptotic and resampling strategies for assessing and comparing indirect effects in multiple mediator models. \emph{Behavior Research Methods}, 40(3):879--891, 2008.
+\bibitem{robins1992} J.~M. Robins and S.~Greenland. Identifiability and exchangeability for direct and indirect effects. \emph{Epidemiology}, 3(2):143--155, 1992.
+\bibitem{shrout2002} P.~E. Shrout and N.~Bolger. Mediation in experimental and nonexperimental studies: new procedures and recommendations. \emph{Psychological Methods}, 7(4):422--445, 2002.
+\bibitem{valeri2013} L.~Valeri and T.~J. VanderWeele. Mediation analysis allowing for exposure--mediator interactions and causal interpretation: theoretical assumptions and implementation with SAS and SPSS macros. \emph{Psychological Methods}, 18(2):137--150, 2013.
+\bibitem{vanderweele2015} T.~J. VanderWeele. \emph{Explanation in Causal Inference: Methods for Mediation and Interaction}. Oxford University Press, 2015.
+\bibitem{vanderweele2009} T.~J. VanderWeele and S.~Vansteelandt. Conceptual issues concerning mediation, interventions and composition. \emph{Statistics and Its Interface}, 2(4):457--468, 2009.
+\end{thebibliography}
 
 \appendix
 \section{Notation}\label{app:notation}
